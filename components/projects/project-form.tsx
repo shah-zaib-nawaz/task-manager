@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 
-import { createProject } from "@/actions/projects";
+import { createProject, updateProject } from "@/actions/projects";
 import {
   createProjectSchema,
   type CreateProjectInput,
@@ -22,25 +22,35 @@ import {
   FormMessage,
 } from "@/components/ui/form";
 
-export function CreateProjectForm() {
-  const [isPending, startTransition] = useTransition();
+type ProjectFormProps = {
+  // If editing, pass the existing project; if creating, leave it out
+  project?: { id: number; name: string; description: string | null };
+  onSuccess?: () => void; // optional: called after a successful save
+};
 
-  // Set up the form with our Zod rules as the validator
+export function ProjectForm({ project, onSuccess }: ProjectFormProps) {
+  const [isPending, startTransition] = useTransition();
+  const isEditing = !!project;
+
   const form = useForm<CreateProjectInput>({
     resolver: zodResolver(createProjectSchema),
     defaultValues: {
-      name: "",
-      description: "",
+      name: project?.name ?? "",
+      description: project?.description ?? "",
     },
   });
 
-  // What happens when the form is submitted
   function onSubmit(values: CreateProjectInput) {
     startTransition(async () => {
-      const result = await createProject(values);
+      // Choose the right action based on whether we're editing
+      const result = isEditing
+        ? await updateProject(project.id, values)
+        : await createProject(values);
+
       if (result.success) {
-        toast.success("Project created!");
-        form.reset(); // clear the form
+        toast.success(isEditing ? "Project updated!" : "Project created!");
+        if (!isEditing) form.reset(); // clear only when creating
+        onSuccess?.(); // close the dialog, if a callback was given
       } else {
         toast.error(result.error ?? "Something went wrong.");
       }
@@ -63,7 +73,6 @@ export function CreateProjectForm() {
             </FormItem>
           )}
         />
-
         <FormField
           control={form.control}
           name="description"
@@ -71,18 +80,18 @@ export function CreateProjectForm() {
             <FormItem>
               <FormLabel>Description (optional)</FormLabel>
               <FormControl>
-                <Textarea
-                  placeholder="What is this project about?"
-                  {...field}
-                />
+                <Textarea placeholder="What is this about?" {...field} />
               </FormControl>
               <FormMessage />
             </FormItem>
           )}
         />
-
         <Button type="submit" disabled={isPending}>
-          {isPending ? "Creating..." : "Create project"}
+          {isPending
+            ? "Saving..."
+            : isEditing
+            ? "Save changes"
+            : "Create project"}
         </Button>
       </form>
     </Form>

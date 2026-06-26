@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { getProjects } from "@/db/queries";
-import { CreateProjectForm } from "@/components/projects/create-project-form";
+import { ProjectForm } from "@/components/projects/project-form";
 import { Card, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
+import { ProjectActions } from "@/components/projects/project-actions";
 
 export default async function ProjectsPage() {
   const allProjects = await getProjects();
@@ -12,7 +14,7 @@ export default async function ProjectsPage() {
       {/* The create form */}
       <div className="mt-8 rounded-lg border p-6">
         <h2 className="mb-4 text-lg font-semibold">Create a new project</h2>
-        <CreateProjectForm />
+        <ProjectForm />
       </div>
 
       {/* The list of projects */}
@@ -24,8 +26,16 @@ export default async function ProjectsPage() {
         ) : (
           allProjects.map((project) => (
             <Card key={project.id}>
-              <CardHeader>
-                <CardTitle>{project.name}</CardTitle>
+              <CardHeader className="flex flex-row items-start justify-between">
+                <CardTitle>
+                  <Link
+                    href={`/projects/${project.id}`}
+                    className="hover:underline"
+                  >
+                    {project.name}
+                  </Link>
+                </CardTitle>
+                <ProjectActions project={project} />
               </CardHeader>
               {project.description && (
                 <CardContent className="text-muted-foreground">
