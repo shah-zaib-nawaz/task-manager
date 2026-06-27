@@ -1,28 +1,20 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getProjectWithTasks } from "@/db/queries";
+import { TaskForm } from "@/components/tasks/task-form";
+import { TaskItem } from "@/components/tasks/task-item";
 
 export default async function ProjectDetailPage({
   params,
 }: {
   params: Promise<{ id: string }>;
 }) {
-  // Read the id from the URL (it arrives as text, so convert to a number)
   const { id } = await params;
   const projectId = Number(id);
+  if (Number.isNaN(projectId)) notFound();
 
-  // If the id isn't a valid number, show the 404 page
-  if (Number.isNaN(projectId)) {
-    notFound();
-  }
-
-  // Fetch this project WITH its tasks (our Day 11 function)
   const project = await getProjectWithTasks(projectId);
-
-  // If no project with that id exists, show the 404 page
-  if (!project) {
-    notFound();
-  }
+  if (!project) notFound();
 
   return (
     <main className="mx-auto max-w-2xl px-6 py-12">
@@ -38,20 +30,22 @@ export default async function ProjectDetailPage({
         <p className="mt-2 text-muted-foreground">{project.description}</p>
       )}
 
-      <h2 className="mt-8 text-xl font-semibold">Tasks</h2>
+      {/* Add a task */}
+      <div className="mt-8 rounded-lg border p-6">
+        <h2 className="mb-4 text-lg font-semibold">Add a task</h2>
+        <TaskForm projectId={project.id} />
+      </div>
+
+      {/* Task list */}
+      <h2 className="mt-8 text-xl font-semibold">
+        Tasks ({project.tasks.length})
+      </h2>
       <div className="mt-4 space-y-2">
         {project.tasks.length === 0 ? (
-          <p className="text-muted-foreground">
-            No tasks yet. (We&apos;ll add task creation tomorrow!)
-          </p>
+          <p className="text-muted-foreground">No tasks yet. Add one above!</p>
         ) : (
           project.tasks.map((task) => (
-            <div key={task.id} className="rounded border p-3">
-              <div className="font-medium">{task.title}</div>
-              <div className="text-sm text-muted-foreground">
-                {task.status} · {task.priority}
-              </div>
-            </div>
+            <TaskItem key={task.id} task={task} />
           ))
         )}
       </div>
