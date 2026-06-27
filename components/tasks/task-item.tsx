@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import { deleteTask } from "@/actions/tasks";
+import { deleteTask, updateTask } from "@/actions/tasks";
 import { TaskForm } from "@/components/tasks/task-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -34,17 +34,31 @@ type Task = {
   priority: "low" | "medium" | "high";
 };
 
-export function TaskItem({
-  task,
-  onToggle,
-}: {
-  task: Task;
-  onToggle: () => void;
-}) {
+export function TaskItem({ task }: { task: Task }) {
   const [editOpen, setEditOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const isDone = task.status === "done";
+
+  function handleToggle() {
+    startTransition(async () => {
+      const nextStatus = isDone ? "todo" : "done";
+      
+      const result = await updateTask(task.id, task.projectId, {
+        title: task.title,
+        notes: task.notes,
+        priority: task.priority,
+        status: nextStatus,
+        projectId: task.projectId,
+      });
+
+      if (result.success) {
+        toast.success(nextStatus === "done" ? "Task completed!" : "Task reopened.");
+      } else {
+        toast.error(result.error ?? "Could not update status.");
+      }
+    });
+  }
 
   function handleDelete() {
     startTransition(async () => {
@@ -55,22 +69,23 @@ export function TaskItem({
   }
 
   return (
-    <div className="flex items-start gap-3 rounded border p-3">
+    <div className="flex items-start gap-3 rounded border p-3 bg-card shadow-sm">
       <Checkbox
         checked={isDone}
-        onCheckedChange={onToggle}
+        onCheckedChange={handleToggle}
+        disabled={isPending}
         className="mt-1"
       />
 
       <div className="flex-1">
-        <div className={isDone ? "font-medium line-through opacity-60" : "font-medium"}>
+        <div className={isDone ? "font-medium line-through opacity-60 text-muted-foreground" : "font-medium"}>
           {task.title}
         </div>
         {task.notes && (
           <div className="text-sm text-muted-foreground">{task.notes}</div>
         )}
-        <div className="mt-1 text-xs text-muted-foreground">
-          {task.status} · {task.priority} priority
+        <div className="mt-1 text-xs text-muted-foreground capitalize">
+          {task.status.replace("_", " ")} · {task.priority} priority
         </div>
       </div>
 
@@ -81,7 +96,7 @@ export function TaskItem({
 
         <AlertDialog>
           <AlertDialogTrigger asChild>
-            <Button variant="ghost" size="sm" className="text-red-600">
+            <Button variant="ghost" size="sm" className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/20">
               Delete
             </Button>
           </AlertDialogTrigger>

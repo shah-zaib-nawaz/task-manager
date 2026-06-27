@@ -3,7 +3,7 @@
 A full-stack task and project manager built to practice the modern
 Next.js + PostgreSQL stack.
 
-**Live demo:** https://your-task-manager.vercel.app
+**Live demo:** https://task-manager-szn.vercel.app/
 
 ## Tech Stack
 - Next.js (App Router) + TypeScript
