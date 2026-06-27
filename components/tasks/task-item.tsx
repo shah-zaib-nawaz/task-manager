@@ -3,10 +3,7 @@
 import { useState, useTransition } from "react";
 import { toast } from "sonner";
 
-import {
-  toggleTaskStatus,
-  deleteTask,
-} from "@/actions/tasks";
+import { deleteTask } from "@/actions/tasks";
 import { TaskForm } from "@/components/tasks/task-form";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Button } from "@/components/ui/button";
@@ -37,19 +34,17 @@ type Task = {
   priority: "low" | "medium" | "high";
 };
 
-export function TaskItem({ task }: { task: Task }) {
+export function TaskItem({
+  task,
+  onToggle,
+}: {
+  task: Task;
+  onToggle: () => void;
+}) {
   const [editOpen, setEditOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
 
   const isDone = task.status === "done";
-
-  function handleToggle() {
-    const newStatus = isDone ? "todo" : "done";
-    startTransition(async () => {
-      const result = await toggleTaskStatus(task.id, task.projectId, newStatus);
-      if (!result.success) toast.error(result.error ?? "Could not update.");
-    });
-  }
 
   function handleDelete() {
     startTransition(async () => {
@@ -63,8 +58,7 @@ export function TaskItem({ task }: { task: Task }) {
     <div className="flex items-start gap-3 rounded border p-3">
       <Checkbox
         checked={isDone}
-        onCheckedChange={handleToggle}
-        disabled={isPending}
+        onCheckedChange={onToggle}
         className="mt-1"
       />
 

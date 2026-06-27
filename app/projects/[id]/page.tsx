@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { revalidatePath } from "next/cache";
 import { getProjectWithTasks } from "@/db/queries";
 import { TaskForm } from "@/components/tasks/task-form";
 import { TaskItem } from "@/components/tasks/task-item";
@@ -45,7 +46,14 @@ export default async function ProjectDetailPage({
           <p className="text-muted-foreground">No tasks yet. Add one above!</p>
         ) : (
           project.tasks.map((task) => (
-            <TaskItem key={task.id} task={task} />
+            <TaskItem 
+              key={task.id} 
+              task={task} 
+              onToggle={async () => {
+                "use server";
+                revalidatePath(`/projects/${projectId}`);
+              }}
+            />
           ))
         )}
       </div>
