@@ -1,6 +1,5 @@
 "use client";
 
-// Export the type so task-list.tsx can import it
 export type Task = {
   id: number;
   projectId: number;
@@ -10,9 +9,29 @@ export type Task = {
   priority: "low" | "medium" | "high";
 };
 
+// 1. Define props for the wrapper TaskList component
+interface TaskListProps {
+  tasks: Task[];
+  onToggleTask?: (id: number) => void;
+}
+
+export function TaskList({ tasks, onToggleTask }: TaskListProps) {
+  return (
+    <div className="space-y-2">
+      {tasks.map((task) => (
+        <TaskItem 
+          key={task.id} 
+          task={task} 
+          onToggle={onToggleTask ? () => onToggleTask(task.id) : undefined}
+        />
+      ))}
+    </div>
+  );
+}
+
 interface TaskItemProps {
   task: Task;
-  onToggle: () => void;
+  onToggle?: () => void;
 }
 
 export function TaskItem({ task, onToggle }: TaskItemProps) {

@@ -1,9 +1,9 @@
+// src/app/projects/[id]/page.tsx
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { revalidatePath } from "next/cache";
 import { getProjectWithTasks } from "@/db/queries";
 import { TaskForm } from "@/components/tasks/task-form";
-import { TaskItem } from "@/components/tasks/task-item";
+import { TaskSection } from "@/components/tasks/task-section"; // 1. Import TaskSection
 
 export default async function ProjectDetailPage({
   params,
@@ -37,26 +37,11 @@ export default async function ProjectDetailPage({
         <TaskForm projectId={project.id} />
       </div>
 
-      {/* Task list */}
-      <h2 className="mt-8 text-xl font-semibold">
-        Tasks ({project.tasks.length})
-      </h2>
-      <div className="mt-4 space-y-2">
-        {project.tasks.length === 0 ? (
-          <p className="text-muted-foreground">No tasks yet. Add one above!</p>
-        ) : (
-          project.tasks.map((task) => (
-            <TaskItem 
-              key={task.id} 
-              task={task} 
-              onToggle={async () => {
-                "use server";
-                revalidatePath(`/projects/${projectId}`);
-              }}
-            />
-          ))
-        )}
-      </div>
+      {/* Task list section */}
+      <h2 className="mt-8 text-xl font-semibold mb-4">Tasks</h2>
+      
+      {/* 2. Swap the manual .map rendering loop for your client filter component */}
+      <TaskSection tasks={project.tasks} />
     </main>
   );
 }
